@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Allaitement & Autonomie — Outil sage-femme</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --teal-50: #E1F5EE; --teal-100: #9FE1CB; --teal-600: #0F6E56; --teal-800: #085041; --teal-900: #04342C;
+    --amber-50: #FAEEDA; --amber-400: #EF9F27; --amber-600: #BA7517; --amber-800: #633806;
+    --red-50: #FCEBEB; --red-400: #E24B4A; --red-600: #A32D2D; --red-800: #501313;
+    --blue-50: #E6F1FB; --blue-200: #85B7EB; --blue-800: #0C447C;
+    --purple-50: #EEEDFE; --purple-200: #AFA9EC; --purple-800: #3C3489;
+    --pink-50: #FBEAF0; --pink-200: #ED93B1; --pink-800: #72243E;
+    --gray-50: #F1EFE8; --gray-200: #B4B2A9; --gray-600: #5F5E5A; --gray-800: #444441;
+    --bg: #FAFAF8; --surface: #FFFFFF; --border: rgba(0,0,0,0.1); --border-strong: rgba(0,0,0,0.18);
+    --text: #1a1a18; --text-muted: #5F5E5A; --text-hint: #888780;
+    --radius: 10px; --radius-lg: 16px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111110; --surface: #1C1C1A; --border: rgba(255,255,255,0.1); --border-strong: rgba(255,255,255,0.18);
+      --text: #F1EFE8; --text-muted: #B4B2A9; --text-hint: #888780;
+      --teal-50: #04342C; --teal-100: #085041; --teal-600: #5DCAA5; --teal-800: #9FE1CB;
+      --amber-50: #412402; --amber-600: #EF9F27; --amber-800: #FAC775;
+      --red-50: #501313; --red-600: #E24B4A; --red-800: #F7C1C1;
+      --blue-50: #042C53; --blue-800: #B5D4F4;
+      --purple-50: #26215C; --purple-800: #CECBF6;
+      --pink-50: #4B1528; --pink-800: #F4C0D1;
+      --gray-50: #2C2C2A; --gray-800: #D3D1C7;
+    }
+  }
+
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; font-size: 15px; line-height: 1.6; }
+
+  .hero { background: var(--teal-800); color: #E1F5EE; padding: 2.5rem 1.5rem 2rem; text-align: center; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 30% 50%, rgba(29,158,117,0.3) 0%, transparent 60%), radial-gradient(ellipse at 70% 80%, rgba(8,80,65,0.4) 0%, transparent 50%); }
+  .hero-inner { position: relative; z-index: 1; max-width: 600px; margin: 0 auto; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); border-radius: 20px; padding: 4px 14px; font-size: 12px; font-weight: 500; margin-bottom: 1rem; letter-spacing: 0.03em; }
+  .hero h1 { font-family: 'DM Serif Display', serif; font-size: clamp(1.6rem, 5vw, 2.2rem); line-height: 1.2; margin-bottom: 0.5rem; color: #fff; }
+  .hero h1 em { font-style: italic; color: #9FE1CB; }
+  .hero-sub { font-size: 14px; opacity: 0.8; margin-bottom: 1.5rem; }
+  .hero-authors { font-size: 13px; opacity: 0.6; }
+
+  .nav { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+  .nav-inner { max-width: 680px; margin: 0 auto; display: flex; overflow-x: auto; scrollbar-width: none; }
+  .nav-inner::-webkit-scrollbar { display: none; }
+  .nav-btn { flex: 1; min-width: 80px; padding: 14px 8px 12px; border: none; background: transparent; font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500; color: var(--text-muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; border-bottom: 2px solid transparent; transition: all 0.15s; white-space: nowrap; }
+  .nav-btn i { font-size: 18px; }
+  .nav-btn.active { color: var(--teal-600); border-bottom-color: var(--teal-600); }
+  .nav-btn:hover:not(.active) { color: var(--text); background: var(--bg); }
+
+  .main { max-width: 680px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+  .section { display: none; animation: fadeIn 0.2s ease; }
+  .section.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 1rem; }
+  .card-label { font-size: 11px; font-weight: 600; color: var(--text-hint); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .card-label i { font-size: 14px; }
+
+  .network-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  @media (max-width: 400px) { .network-grid { grid-template-columns: repeat(2, 1fr); } }
+  .nc { border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 8px; text-align: center; cursor: pointer; transition: all 0.15s; background: var(--surface); -webkit-tap-highlight-color: transparent; }
+  .nc:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+  .nc:active { transform: scale(0.97); }
+  .nc.support { border-color: var(--teal-600); background: var(--teal-50); }
+  .nc.neutre { border-color: var(--amber-600); background: var(--amber-50); }
+  .nc.pression { border-color: var(--red-600); background: var(--red-50); }
+  .nc-ico { font-size: 26px; margin-bottom: 4px; }
+  .nc-name { font-size: 12px; font-weight: 500; color: var(--text); }
+  .nc-st { font-size: 11px; color: var(--text-hint); margin-top: 2px; }
+  .nc.support .nc-name { color: var(--teal-800); } .nc.support .nc-st { color: var(--teal-600); }
+  .nc.neutre .nc-name { color: var(--amber-800); } .nc.neutre .nc-st { color: var(--amber-600); }
+  .nc.pression .nc-name { color: var(--red-800); } .nc.pression .nc-st { color: var(--red-600); }
+
+  .bar-wrap { margin-bottom: 12px; }
+  .bar-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+  .bar-row span:first-child { color: var(--text-muted); }
+  .bar-row strong { font-weight: 500; }
+  .bar-bg { height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden; border: 1px solid var(--border); }
+  .bar-fill { height: 100%; border-radius: 4px; transition: width 0.4s ease; }
+  .bg-green { background: #1D9E75; } .bg-amber { background: #EF9F27; } .bg-red { background: #E24B4A; }
+
+  .alert { border-radius: var(--radius); padding: 12px 14px; font-size: 13px; line-height: 1.5; display: flex; gap: 10px; align-items: flex-start; margin-top: 8px; }
+  .alert i { font-size: 17px; flex-shrink: 0; margin-top: 1px; }
+  .alert.info { background: var(--teal-50); color: var(--teal-800); border: 1px solid rgba(29,158,117,0.25); }
+  .alert.warn { background: var(--amber-50); color: var(--amber-800); border: 1px solid rgba(186,117,23,0.3); }
+  .alert.danger { background: var(--red-50); color: var(--red-800); border: 1px solid rgba(226,75,74,0.3); }
+  .alert.neutral { background: var(--gray-50); color: var(--text); border: 1px solid var(--border); }
+
+  .q-block { margin-bottom: 1.25rem; }
+  .q-text { font-size: 14px; color: var(--text); margin-bottom: 8px; line-height: 1.5; }
+  .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btn-c { padding: 6px 14px; border: 1px solid var(--border-strong); border-radius: 20px; background: transparent; font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--text); cursor: pointer; transition: all 0.12s; -webkit-tap-highlight-color: transparent; }
+  .btn-c:hover { background: var(--bg); }
+  .btn-c.ok { background: var(--teal-50); border-color: var(--teal-600); color: var(--teal-800); }
+  .btn-c.mid { background: var(--amber-50); border-color: var(--amber-600); color: var(--amber-800); }
+  .btn-c.bad { background: var(--red-50); border-color: var(--red-600); color: var(--red-800); }
+  .divider { height: 1px; background: var(--border); margin: 1rem 0; }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1rem; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; cursor: pointer; border: 1px solid transparent; transition: all 0.12s; -webkit-tap-highlight-color: transparent; }
+  .pill i { font-size: 13px; }
+  .pill.cop { background: var(--blue-50); color: var(--blue-800); border-color: rgba(55,138,221,0.3); }
+  .pill.ent { background: var(--purple-50); color: var(--purple-800); border-color: rgba(127,119,221,0.3); }
+  .pill.med { background: var(--amber-50); color: var(--amber-800); border-color: rgba(186,117,23,0.3); }
+  .pill.psy { background: var(--pink-50); color: var(--pink-800); border-color: rgba(212,83,126,0.3); }
+  .pill.all { background: var(--gray-50); color: var(--text-muted); border-color: var(--border); }
+  .pill.active-pill { box-shadow: 0 0 0 2px currentColor; }
+
+  .guide-item { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .guide-item:last-child { border-bottom: none; }
+  .g-num { width: 26px; height: 26px; border-radius: 50%; background: var(--teal-50); color: var(--teal-800); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex-shrink: 0; margin-top: 1px; }
+  .g-body { flex: 1; }
+  .g-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 10px; margin-bottom: 5px; }
+  .g-tag.cop { background: var(--blue-50); color: var(--blue-800); }
+  .g-tag.ent { background: var(--purple-50); color: var(--purple-800); }
+  .g-tag.med { background: var(--amber-50); color: var(--amber-800); }
+  .g-tag.psy { background: var(--pink-50); color: var(--pink-800); }
+  .g-q { font-size: 14px; color: var(--text); line-height: 1.5; margin-bottom: 3px; }
+  .g-tip { font-size: 12px; color: var(--text-hint); font-style: italic; }
+
+  .reco-item { padding: 14px 0; border-bottom: 1px solid var(--border); }
+  .reco-item:last-child { border-bottom: none; }
+  .reco-head { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; }
+  .reco-ico { width: 32px; height: 32px; border-radius: 50%; background: var(--teal-50); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .reco-ico i { font-size: 16px; color: var(--teal-600); }
+  .reco-title { font-size: 14px; font-weight: 500; color: var(--text); }
+  .reco-text { font-size: 13px; color: var(--text-muted); line-height: 1.6; padding-left: 42px; }
+  .reco-ref { font-size: 11px; color: var(--text-hint); font-style: italic; }
+
+  .footer { text-align: center; padding: 2rem 1rem; font-size: 12px; color: var(--text-hint); border-top: 1px solid var(--border); max-width: 680px; margin: 0 auto; }
+  .quote-block { border-left: 3px solid var(--teal-600); padding: 12px 16px; background: var(--teal-50); border-radius: 0 var(--radius) var(--radius) 0; margin-top: 1rem; }
+  .quote-block p { font-family: 'DM Serif Display', serif; font-style: italic; font-size: 15px; color: var(--teal-800); line-height: 1.5; }
+  .quote-block small { font-size: 12px; color: var(--teal-600); margin-top: 4px; display: block; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge"><i class="ti ti-heart-handshake"></i> Outil d'aide à la consultation</div>
+    <h1>Allaitement &amp; <em>autonomie</em></h1>
+    <p class="hero-sub">Soutenir le libre choix des mères face aux pressions sociales, psychologiques et médiatiques</p>
+    <p class="hero-authors">Brinster · Brongniart · Juprelle — HELMo Sainte-Julienne 2025–2026</p>
+  </div>
+</div>
+
+<nav class="nav" role="navigation" aria-label="Navigation principale">
+  <div class="nav-inner">
+    <button class="nav-btn active" onclick="switchTab('reseau', this)">
+      <i class="ti ti-topology-star-3" aria-hidden="true"></i>Réseau
+    </button>
+    <button class="nav-btn" onclick="switchTab('pressions', this)">
+      <i class="ti ti-alert-triangle" aria-hidden="true"></i>Pressions
+    </button>
+    <button class="nav-btn" onclick="switchTab('guide', this)">
+      <i class="ti ti-message-question" aria-hidden="true"></i>Guide
+    </button>
+    <button class="nav-btn" onclick="switchTab('recos', this)">
+      <i class="ti ti-bulb" aria-hidden="true"></i>Conseils
+    </button>
+  </div>
+</nav>
+
+<main class="main" role="main">
+
+  <!-- RÉSEAU -->
+  <section class="section active" id="tab-reseau" aria-label="Cartographie du réseau de soutien">
+    <div class="card">
+      <div class="card-label"><i class="ti ti-topology-star-3" aria-hidden="true"></i> Réseau de soutien de la mère</div>
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">Appuyez sur chaque personne pour qualifier son rôle — le profil se met à jour automatiquement.</p>
+      <div class="network-grid" id="net-grid">
+        <div class="nc" onclick="cycleNC(this,'conjoint')" data-s="0" role="button" tabindex="0" aria-label="Co-parent, cliquer pour évaluer">
+          <div class="nc-ico">👫</div>
+          <div class="nc-name">Co-parent</div>
+          <div class="nc-st" id="st-conjoint">Appuyer pour évaluer</div>
+        </div>
+        <div class="nc" onclick="cycleNC(this,'mere')" data-s="0" role="button" tabindex="0" aria-label="Mère ou belle-mère">
+          <div class="nc-ico">👵</div>
+          <div class="nc-name">Grand-mère</div>
+          <div class="nc-st" id="st-mere">Appuyer pour évaluer</div>
+        </div>
+        <div class="nc" onclick="cycleNC(this,'amies')" data-s="0" role="button" tabindex="0">
+          <div class="nc-ico">🤝</div>
+          <div class="nc-name">Amies / Pairs</div>
+          <div class="nc-st" id="st-amies">Appuyer pour évaluer</div>
+        </div>
+        <div class="nc" onclick="cycleNC(this,'pros')" data-s="0" role="button" tabindex="0">
+          <div class="nc-ico">🏥</div>
+          <div class="nc-name">Professionnels</div>
+          <div class="nc-st" id="st-pros">Appuyer pour évaluer</div>
+        </div>
+        <div class="nc" onclick="cycleNC(this,'reseaux')" data-s="0" role="button" tabindex="0">
+          <div class="nc-ico">📱</div>
+          <div class="nc-name">Réseaux sociaux</div>
+          <div class="nc-st" id="st-reseaux">Appuyer pour évaluer</div>
+        </div>
+        <div class="nc" onclick="cycleNC(this,'travail')" data-s="0" role="button" tabindex="0">
+          <div class="nc-ico">💼</div>
+          <div class="nc-name">Milieu travail</div>
+          <div class="nc-st" id="st-travail">Appuyer pour évaluer</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="net-result" style="display:none;">
+      <div class="card-label"><i class="ti ti-chart-donut" aria-hidden="true"></i> Analyse du réseau</div>
+      <div id="net-bars"></div>
+      <div id="net-alert"></div>
+    </div>
+  </section>
+
+  <!-- PRESSIONS -->
+  <section class="section" id="tab-pressions" aria-label="Détecteur de pressions">
+    <div class="card">
+      <div class="card-label"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Sources de pression détectées</div>
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px;">Évaluez chaque dimension. Le profil se construit en temps réel.</p>
+
+      <div class="q-block">
+        <div class="q-text">Remarques reçues sur la <strong>quantité ou qualité du lait</strong> ?</div>
+        <div class="btn-row">
+          <button class="btn-c" onclick="setP(this,'lait','non')">Non</button>
+          <button class="btn-c" onclick="setP(this,'lait','parfois')">Parfois</button>
+          <button class="btn-c" onclick="setP(this,'lait','souvent')">Souvent</button>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="q-block">
+        <div class="q-text"><strong>Malaise ou jugement</strong> lors de l'allaitement en public ?</div>
+        <div class="btn-row">
+          <button class="btn-c" onclick="setP(this,'public','non')">Non</button>
+          <button class="btn-c" onclick="setP(this,'public','un_peu')">Un peu</button>
+          <button class="btn-c" onclick="setP(this,'public','oui')">Oui, beaucoup</button>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="q-block">
+        <div class="q-text">Le <strong>co-parent</strong> exprime-t-il des doutes ou réserves ?</div>
+        <div class="btn-row">
+          <button class="btn-c" onclick="setP(this,'copat','non')">Non</button>
+          <button class="btn-c" onclick="setP(this,'copat','parfois')">Parfois</button>
+          <button class="btn-c" onclick="setP(this,'copat','oui')">Oui</button>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="q-block">
+        <div class="q-text"><strong>Anxiété</strong> autour de la production de lait ?</div>
+        <div class="btn-row">
+          <button class="btn-c" onclick="setP(this,'anxiete','non')">Non</button>
+          <button class="btn-c" onclick="setP(this,'anxiete','moderee')">Modérée</button>
+          <button class="btn-c" onclick="setP(this,'anxiete','forte')">Forte</button>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="q-block">
+        <div class="q-text">Sentiment de devoir <strong>justifier son choix</strong> ?</div>
+        <div class="btn-row">
+          <button class="btn-c" onclick="setP(this,'justif','non')">Non</button>
+          <button class="btn-c" onclick="setP(this,'justif','parfois')">Parfois</button>
+          <button class="btn-c" onclick="setP(this,'justif','oui')">Souvent</button>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="q-block">
+        <div class="q-text"><strong>Environnement professionnel</strong> adapté au tirage / allaitement ?</div>
+        <div class="btn-row">
+          <button class="btn-c" onclick="setP(this,'travp','oui')">Oui</button>
+          <button class="btn-c" onclick="setP(this,'travp','partiel')">Partiellement</button>
+          <button class="btn-c" onclick="setP(this,'travp','non')">Non</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="pres-result" style="display:none;">
+      <div class="card-label"><i class="ti ti-report-analytics" aria-hidden="true"></i> Profil des pressions</div>
+      <div id="pres-bars"></div>
+      <div id="pres-alerts"></div>
+    </div>
+  </section>
+
+  <!-- GUIDE -->
+  <section class="section" id="tab-guide" aria-label="Guide d'entretien">
+    <div class="pills" role="group" aria-label="Filtres">
+      <button class="pill cop active-pill" onclick="filterG('cop',this)"><i class="ti ti-users"></i>Co-parent</button>
+      <button class="pill ent" onclick="filterG('ent',this)"><i class="ti ti-topology-star-3"></i>Entourage</button>
+      <button class="pill med" onclick="filterG('med',this)"><i class="ti ti-device-mobile"></i>Médias</button>
+      <button class="pill psy" onclick="filterG('psy',this)"><i class="ti ti-brain"></i>Psychologique</button>
+      <button class="pill all" onclick="filterG('all',this)">Tout afficher</button>
+    </div>
+
+    <div class="card">
+      <div class="card-label"><i class="ti ti-message-question" aria-hidden="true"></i> Questions recommandées</div>
+      <div id="guide-list">
+
+        <div class="guide-item" data-cat="cop">
+          <div class="g-num">1</div>
+          <div class="g-body">
+            <span class="g-tag cop"><i class="ti ti-users" style="font-size:11px;"></i> Co-parent</span>
+            <div class="g-q">Comment votre conjoint·e a-t-il·elle réagi à votre choix d'allaiter ?</div>
+            <div class="g-tip">Explorer : soutien, doutes exprimés, remarques involontairement culpabilisantes</div>
+          </div>
+        </div>
+
+        <div class="guide-item" data-cat="cop">
+          <div class="g-num">2</div>
+          <div class="g-body">
+            <span class="g-tag cop"><i class="ti ti-users" style="font-size:11px;"></i> Co-parent</span>
+            <div class="g-q">A-t-il·elle l'impression d'avoir sa place dans l'alimentation de votre bébé ?</div>
+            <div class="g-tip">Explorer : sentiment d'exclusion, premier biberon de tire-lait, rôle dans les soins</div>
+          </div>
+        </div>
+
+        <div class="guide-item" data-cat="cop">
+          <div class="g-num">3</div>
+          <div class="g-body">
+            <span class="g-tag cop"><i class="ti ti-users" style="font-size:11px;"></i> Co-parent</span>
+            <div class="g-q">Votre conjoint·e a-t-il·elle reçu des informations sur l'allaitement ?</div>
+            <div class="g-tip">Explorer : besoin de formation, intégrer dans le suivi prénatal</div>
+          </div>
+        </div>
+
+        <div class="guide-item" data-cat="ent">
+          <div class="g-num">4</div>
+          <div class="g-body">
+            <span class="g-tag ent"><i class="ti ti-topology-star-3" style="font-size:11px;"></i> Entourage</span>
+            <div class="g-q">Qui, dans votre entourage, vous soutient le plus dans cette démarche ?</div>
+            <div class="g-tip">Explorer : grand-mère, amies, professionnels de santé, réseau de lactation</div>
+          </div>
+        </div>
+
+        <div class="guide-item" data-cat="ent">
+          <div class="g-num">5</div>
+          <div class="g-body">
+            <span class="g-tag ent"><i class="ti ti-topology-star-3" style="font-size:11px;"></i> Entourage</span>
+            <div class="g-q">Avez-vous reçu des commentaires sur la quantité ou la qualité de votre lait ?</div>
+            <div class="g-tip">Explorer : cercle vicieux pression → anxiété → production → pression</div>
+          </div>
+        </div>
+
+        <div class="guide-item" data-cat="ent">
+          <div class="g-num">6</div>
+          <div class="g-body">
+            <span class="g-tag ent"><i class="ti ti-topology-star-3" style="font-size:11px;"></i> Entourage</span>
+            <div class="g-q">Votre milieu de travail vous permet-il de tirer votre lait sereinement ?</div>
+            <div class="g-tip">Explorer : conditions matérielles, regard des collègues, adaptations nécessaires</div>
+          </div>
+        </div>
+
+        <div class="guide-item" data-cat="psy">
+          <div class="g-num">7</div>
+          <div class="g-body">
+            <span class="g-tag psy"><i class="ti ti-brain" style="font-size:11px;"></i> Psychologique</span>
+            <div class="g-q">Vous êtes-vous sentie obligée de justifier votre choix d'allaiter ou d'arrêter ?</div>
+            <div class="g-tip">Explorer : norme de la « bonne mère », culpabilité, peur du jugement</div>
+          </div>
+        </div>
+
+        <div class="guide-item" data-cat="psy">
+          <div class="g-num">8</div>
+          <div class="g-body">
+            <span class="g-tag psy"><i class="ti ti-brain" style="font-size:11px;"></i> Psychologique</span>
+            <div class="g-q">Comment vous sentez-vous quand vous allaitez en public ?</div>
+            <div class="g-tip">Explorer : sexualisation du sein, honte, adaptation du comportement</div>
+          </div>
+        </div>
+
+        <div class="guide-item" data-cat="psy">
+          <div class="g-num">9</div>
+          <div class="g-body">
+            <span class="g-tag psy"><i class="ti ti-brain" style="font-size:11px;"></i> Psychologique</span>
+            <div class="g-q">Dans quelle mesure avez-vous l'impression que c'est vraiment votre choix ?</div>
+            <div class="g-tip">Évaluer l'autonomie décisionnelle réelle vs les influences subies</div>
+          </div>
+        </div>
+
+        <div class="guide-item" data-cat="med">
+          <div class="g-num">10</div>
+          <div class="g-body">
+            <span class="g-tag med"><i class="ti ti-device-mobile" style="font-size:11px;"></i> Médias</span>
+            <div class="g-q">Avez-vous consulté des groupes ou comptes en ligne sur l'allaitement ?</div>
+            <div class="g-tip">Explorer : sources fiables vs idéalisées, informations contradictoires, impact émotionnel</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- RECOMMANDATIONS -->
+  <section class="section" id="tab-recos" aria-label="Recommandations pratiques">
+    <div class="card">
+      <div class="card-label"><i class="ti ti-bulb" aria-hidden="true"></i> Leviers d'action pour la sage-femme</div>
+
+      <div class="reco-item">
+        <div class="reco-head">
+          <div class="reco-ico"><i class="ti ti-users" aria-hidden="true"></i></div>
+          <div class="reco-title">Inclure le co-parent dans chaque consultation</div>
+        </div>
+        <div class="reco-text">Proposer un espace dédié au partenaire en prénatal : exprimer ses craintes d'exclusion, comprendre l'allaitement, apprendre à soutenir sans fragiliser.<br><span class="reco-ref">Zhou et al., 2024 · Abbass-Dick et al., 2015</span></div>
+      </div>
+
+      <div class="reco-item">
+        <div class="reco-head">
+          <div class="reco-ico"><i class="ti ti-shield-heart" aria-hidden="true"></i></div>
+          <div class="reco-title">Renforcer l'auto-efficacité maternelle</div>
+        </div>
+        <div class="reco-text">Groupes de soutien post-partum animés par des sage-femmes. Rendez-vous postnatal comme espace d'écoute réel. Une phrase encourageante peut tout changer.<br><span class="reco-ref">Rodriguez-Gallego et al., 2024</span></div>
+      </div>
+
+      <div class="reco-item">
+        <div class="reco-head">
+          <div class="reco-ico"><i class="ti ti-eye-off" aria-hidden="true"></i></div>
+          <div class="reco-title">Déconstruire la sexualisation du sein</div>
+        </div>
+        <div class="reco-text">Aborder en préparation à la naissance les normes autour de l'allaitement en public. Préparer les parents au regard social et fournir des réponses concrètes.<br><span class="reco-ref">Vallée-Ouimet et al., 2021 · Grant et al., 2022</span></div>
+      </div>
+
+      <div class="reco-item">
+        <div class="reco-head">
+          <div class="reco-ico"><i class="ti ti-topology-star-3" aria-hidden="true"></i></div>
+          <div class="reco-title">Intégrer l'entourage dans l'accompagnement</div>
+        </div>
+        <div class="reco-text">Sensibiliser les grand-mères : leur opinion positive peut augmenter de 12 % la probabilité d'allaitement. Former l'entourage à un soutien cohérent et non culpabilisant.<br><span class="reco-ref">Negin et al., 2016</span></div>
+      </div>
+
+      <div class="reco-item">
+        <div class="reco-head">
+          <div class="reco-ico"><i class="ti ti-device-mobile" aria-hidden="true"></i></div>
+          <div class="reco-title">Orienter vers des contenus numériques fiables</div>
+        </div>
+        <div class="reco-text">Aider les mères à exercer un regard critique sur les réseaux sociaux. Les orienter vers des communautés animées par des professionnels. Préparer à la surreprésentation des expériences idéalisées.<br><span class="reco-ref">Sanchez et al., 2023 · Moukarzel et al., 2020</span></div>
+      </div>
+
+      <div class="reco-item">
+        <div class="reco-head">
+          <div class="reco-ico"><i class="ti ti-balance" aria-hidden="true"></i></div>
+          <div class="reco-title">Déculpabiliser sans déresponsabiliser</div>
+        </div>
+        <div class="reco-text">Présenter toutes les options sans hiérarchie. Individualiser l'accompagnement selon l'histoire, les valeurs et le contexte de chaque femme.<br><span class="reco-ref">Galvez-Adalia et al., 2022</span></div>
+      </div>
+    </div>
+
+    <div class="quote-block">
+      <p>« Soutenir n'est pas orienter. Informer sans imposer, écouter sans juger, respecter sans conditionner. »</p>
+      <small>— Brinster, Brongniart, Juprelle · HELMo 2026</small>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <p>TFE Bachelier Sage-Femme · HELMo Sainte-Julienne · Année académique 2025–2026</p>
+  <p style="margin-top:4px;">Clara Brinster · Marie Brongniart · Charlotte Juprelle</p>
+</footer>
+
+<script>
+const states = ['','support','neutre','pression'];
+const labels = ['Appuyer pour évaluer','Soutien','Neutre / mitigé','Source de pression'];
+
+function cycleNC(el, key) {
+  let s = parseInt(el.dataset.s);
+  s = (s + 1) % 4;
+  el.dataset.s = s;
+  el.className = 'nc' + (s > 0 ? ' ' + states[s] : '');
+  document.getElementById('st-' + key).textContent = labels[s];
+  updateNet();
+}
+
+function updateNet() {
+  const cards = document.querySelectorAll('.nc');
+  let sup=0,neu=0,pre=0,tot=0;
+  cards.forEach(c => {
+    const s=parseInt(c.dataset.s);
+    if(s>0){tot++;if(s===1)sup++;else if(s===2)neu++;else pre++;}
+  });
+  if(tot===0){document.getElementById('net-result').style.display='none';return;}
+  document.getElementById('net-result').style.display='block';
+  const p=v=>tot>0?Math.round(v/tot*100):0;
+  document.getElementById('net-bars').innerHTML=`
+    <div class="bar-wrap"><div class="bar-row"><span>Soutien</span><strong>${sup} / ${tot}</strong></div><div class="bar-bg"><div class="bar-fill bg-green" style="width:${p(sup)}%"></div></div></div>
+    <div class="bar-wrap"><div class="bar-row"><span>Neutre / mitigé</span><strong>${neu} / ${tot}</strong></div><div class="bar-bg"><div class="bar-fill bg-amber" style="width:${p(neu)}%"></div></div></div>
+    <div class="bar-wrap"><div class="bar-row"><span>Source de pression</span><strong>${pre} / ${tot}</strong></div><div class="bar-bg"><div class="bar-fill bg-red" style="width:${p(pre)}%"></div></div></div>`;
+  let al='';
+  if(pre>=2) al='<div class="alert danger"><i class="ti ti-alert-triangle"></i><div>Plusieurs sources de pression identifiées. Envisager un travail spécifique en consultation et explorer le réseau de soutien alternatif.</div></div>';
+  else if(sup>=2&&pre===0) al='<div class="alert info"><i class="ti ti-circle-check"></i><div>Réseau de soutien solide. Renforcer la confiance maternelle et accompagner le co-parent dans son rôle.</div></div>';
+  else if(pre===1) al='<div class="alert warn"><i class="ti ti-info-circle"></i><div>Une source de pression détectée. Explorer l\'impact émotionnel et outiller l\'entourage concerné.</div></div>';
+  document.getElementById('net-alert').innerHTML=al;
+}
+
+const pdata={};
+const scores={lait:{non:0,parfois:1,souvent:2},public:{non:0,un_peu:1,oui:2},copat:{non:0,parfois:1,oui:2},anxiete:{non:0,moderee:1,forte:2},justif:{non:0,parfois:1,oui:2},travp:{oui:0,partiel:1,non:2}};
+const plabels={lait:'Remarques sur le lait',public:'Malaise en public',copat:'Doutes du co-parent',anxiete:'Anxiété maternelle',justif:'Besoin de justification',travp:'Inadaptation professionnelle'};
+
+function setP(btn, key, val) {
+  btn.closest('.btn-row').querySelectorAll('.btn-c').forEach(b=>b.className='btn-c');
+  pdata[key]=val;
+  const s=scores[key]?scores[key][val]||0:0;
+  btn.classList.add(s===2?'bad':s===1?'mid':'ok');
+  renderPres();
+}
+
+function renderPres() {
+  if(!Object.keys(pdata).length) return;
+  document.getElementById('pres-result').style.display='block';
+  let bars='',alerts=[],tot=0,cnt=0;
+  Object.keys(pdata).forEach(k=>{
+    const s=scores[k]?scores[k][pdata[k]]||0:0;
+    tot+=s; cnt++;
+    const pct=Math.round(s/2*100);
+    const cls=s===2?'bg-red':s===1?'bg-amber':'bg-green';
+    const lbl=s===2?'Élevée':s===1?'Modérée':'Faible';
+    bars+=`<div class="bar-wrap"><div class="bar-row"><span>${plabels[k]}</span><strong>${lbl}</strong></div><div class="bar-bg"><div class="bar-fill ${cls}" style="width:${pct}%"></div></div></div>`;
+  });
+  document.getElementById('pres-bars').innerHTML=bars;
+  const avg=cnt>0?tot/cnt:0;
+  if(avg>=1.5) alerts.push('<div class="alert danger"><i class="ti ti-alert-triangle"></i><div>Niveau de pression global élevé. Prioriser l\'écoute du vécu émotionnel, aborder les normes sociales et orienter vers un groupe de soutien.</div></div>');
+  else if(avg>=0.7) alerts.push('<div class="alert warn"><i class="ti ti-info-circle"></i><div>Pressions modérées. Valider le ressenti de la mère, explorer les sources et identifier les leviers de soutien disponibles.</div></div>');
+  else alerts.push('<div class="alert info"><i class="ti ti-circle-check"></i><div>Peu de pressions identifiées à ce stade. Maintenir un accompagnement ouvert.</div></div>');
+  if(pdata.copat==='oui'||pdata.copat==='parfois') alerts.push('<div class="alert neutral"><i class="ti ti-users"></i><div>Co-parent : proposer une consultation dédiée pour explorer ses représentations et le former au soutien concret.</div></div>');
+  if(pdata.anxiete==='forte') alerts.push('<div class="alert neutral"><i class="ti ti-brain"></i><div>Anxiété forte : dépister un possible état anxieux post-partum et rassurer sur la physiologie de la lactation.</div></div>');
+  document.getElementById('pres-alerts').innerHTML=alerts.join('');
+}
+
+function filterG(cat, btn) {
+  document.querySelectorAll('.pill').forEach(p=>p.classList.remove('active-pill'));
+  btn.classList.add('active-pill');
+  document.querySelectorAll('.guide-item').forEach(item=>{
+    item.style.display=(cat==='all'||item.dataset.cat===cat)?'flex':'none';
+  });
+}
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+document.querySelectorAll('.nc').forEach(el=>{
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click();}});
+});
+</script>
+</body>
+</html>
